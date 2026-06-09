@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  email         String    @unique
+  name          String?
+  phone         String?
+  avatar        String?
+  role          UserRole  @default(CUSTOMER)
+  isBlocked     Boolean   @default(false)
+  clerkId       String?   @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@map("users")
+}
+
+model UserVisit {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String    @db.ObjectId
+  visitedAt DateTime  @default(now())
+  page      String
+  ipAddress String?
+  userEmail String?
+  
+  @@map("user_visits")
+}
+
+model Course {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  titleEn         String
+  titleBn         String
+  slug            String    @unique
+  bannerImage     String
+  shortDescEn     String
+  shortDescBn     String
+  detailDescEn    String
+  detailDescBn    String
+  termsEn         String
+  termsBn         String
+  price           Float
+  discountedPrice Float?
+  categoryId      String    @db.ObjectId
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  relatedToIds    String[]  @db.ObjectId
+  
+  @@map("courses")
+}
+
+model Category {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  nameEn      String    @unique
+  nameBn      String    @unique
+  slug        String    @unique
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  courseIds   String[]  @db.ObjectId
+  
+  @@map("categories")
+}
+
+model CartItem {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String    @db.ObjectId
+  courseId    String    @db.ObjectId
+  quantity    Int       @default(1)
+  addedAt     DateTime  @default(now())
+  
+  @@map("cart_items")
+}
+
+model Order {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  orderNumber    String        @unique
+  userId         String        @db.ObjectId
+  totalAmount    Float
+  couponCode     String?
+  discount       Float         @default(0)
+  paidAmount     Float
+  bKashPaymentId String?
+  status         OrderStatus   @default(PENDING)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  itemIds        String[]      @db.ObjectId
+  
+  @@map("orders")
+}
+
+model OrderItem {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  orderId     String    @db.ObjectId
+  courseId    String    @db.ObjectId
+  price       Float
+  courseTitle String
+  courseImage String
+  createdAt   DateTime  @default(now())
+  
+  @@map("order_items")
+}
+
+model Purchase {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String    @db.ObjectId
+  courseId    String    @db.ObjectId
+  orderId     String    @db.ObjectId
+  purchasedAt DateTime  @default(now())
+  
+  @@unique([userId, courseId])
+  @@map("purchases")
+}
+
+model Coupon {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  code        String    @unique
+  discount    Float
+  expiresAt   DateTime?
+  maxUses     Int?
+  usedCount   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  
+  @@map("coupons")
+}
+
+model Admin {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  email       String    @unique
+  password    String
+  otpSecret   String?
+  createdAt   DateTime  @default(now())
+  
+  @@map("admins")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  APPROVED
+  CANCELLED
+}
